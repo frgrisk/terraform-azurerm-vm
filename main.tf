@@ -87,6 +87,11 @@ resource "azurerm_linux_virtual_machine" "instance" {
     public_key = var.ssh_public_key
   }
 
+  dynamic "boot_diagnostics" {
+    for_each = var.boot_diagnostics_enabled ? [1] : []
+    content {}
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Premium_LRS"

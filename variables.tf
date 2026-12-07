@@ -124,3 +124,9 @@ variable "identity" {
   })
   default = null
 }
+
+variable "boot_diagnostics_enabled" {
+  description = "Enable boot diagnostics with a managed storage account, which Serial Console needs"
+  type        = bool
+  default     = false
+}
