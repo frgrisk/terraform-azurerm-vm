@@ -48,8 +48,20 @@ variable "raid_array_size" {
   default     = 0
 }
 
+variable "raid_storage_account_type" {
+  description = "The storage type of the RAID array disks"
+  type        = string
+  default     = "Premium_LRS"
+}
+
+variable "raid_caching" {
+  description = "The caching of the RAID array disks"
+  type        = string
+  default     = "ReadWrite"
+}
+
 variable "root_volume_size" {
-  description = "Size in GB of RAID array"
+  description = "Size in GB of the OS disk"
   type        = number
   default     = 30
 }
