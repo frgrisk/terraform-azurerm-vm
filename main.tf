@@ -123,6 +123,8 @@ resource "azurerm_managed_disk" "additional" {
   storage_account_type = each.value.storage_account_type
   create_option        = "Empty"
   disk_size_gb         = each.value.size
+  disk_iops_read_write = each.value.disk_iops_read_write
+  disk_mbps_read_write = each.value.disk_mbps_read_write
 
   tags = local.instance_tags
 }
