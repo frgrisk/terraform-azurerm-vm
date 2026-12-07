@@ -1,5 +1,5 @@
 terraform {
-  required_version = "~>1.3"
+  required_version = "~>1.4"
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
@@ -28,6 +28,11 @@ locals {
     file("${path.module}/user_data_scripts/reboot.sh")
     ]
   )
+
+  custom_data = local.volume_mounts == "" ? local.user_data : join("\n", [
+    local.volume_mounts,
+    local.user_data
+  ])
 
   instance_tags = merge(
     {
@@ -64,12 +69,7 @@ resource "azurerm_linux_virtual_machine" "instance" {
 
   tags = local.instance_tags
 
-  custom_data = base64encode(
-    local.volume_mounts == "" ? local.user_data : join("\n", [
-      local.volume_mounts,
-      local.user_data
-    ])
-  )
+  custom_data = base64encode(local.custom_data)
 
   source_image_id = var.source_image_id
   dynamic "source_image_reference" {
@@ -92,6 +92,16 @@ resource "azurerm_linux_virtual_machine" "instance" {
     storage_account_type = "Premium_LRS"
     disk_size_gb         = var.root_volume_size
   }
+
+  lifecycle {
+    ignore_changes       = [custom_data]
+    replace_triggered_by = [terraform_data.custom_data]
+  }
+}
+
+resource "terraform_data" "custom_data" {
+  count = var.user_data_replace_on_change ? 1 : 0
+  input = sha256(local.custom_data)
 }
 
 resource "azurerm_network_interface" "instance" {
