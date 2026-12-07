@@ -42,6 +42,12 @@ variable "user_data" {
   default     = ""
 }
 
+variable "user_data_replace_on_change" {
+  description = "Replace the instance when user_data or additional_volumes change. When false, changes are ignored and only apply to newly built instances"
+  type        = bool
+  default     = true
+}
+
 variable "raid_array_size" {
   description = "Size in GB of RAID array"
   type        = number
