@@ -87,6 +87,11 @@ resource "azurerm_linux_virtual_machine" "instance" {
     public_key = var.ssh_public_key
   }
 
+  dynamic "boot_diagnostics" {
+    for_each = var.boot_diagnostics_enabled ? [1] : []
+    content {}
+  }
+
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Premium_LRS"
@@ -118,6 +123,8 @@ resource "azurerm_managed_disk" "additional" {
   storage_account_type = each.value.storage_account_type
   create_option        = "Empty"
   disk_size_gb         = each.value.size
+  disk_iops_read_write = each.value.disk_iops_read_write
+  disk_mbps_read_write = each.value.disk_mbps_read_write
 
   tags = local.instance_tags
 }
@@ -136,7 +143,7 @@ resource "azurerm_managed_disk" "raid_array" {
   location             = var.location
   resource_group_name  = var.resource_group_name
   zone                 = var.zone
-  storage_account_type = "Premium_LRS"
+  storage_account_type = var.raid_storage_account_type
   create_option        = "Empty"
   disk_size_gb         = var.raid_array_size / 10
 
@@ -148,5 +155,5 @@ resource "azurerm_virtual_machine_data_disk_attachment" "raid_array" {
   managed_disk_id    = azurerm_managed_disk.raid_array[count.index].id
   virtual_machine_id = azurerm_linux_virtual_machine.instance.id
   lun                = count.index + 10
-  caching            = "ReadWrite"
+  caching            = var.raid_caching
 }

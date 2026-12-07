@@ -48,8 +48,20 @@ variable "raid_array_size" {
   default     = 0
 }
 
+variable "raid_storage_account_type" {
+  description = "The storage type of the RAID array disks"
+  type        = string
+  default     = "Premium_LRS"
+}
+
+variable "raid_caching" {
+  description = "The caching of the RAID array disks"
+  type        = string
+  default     = "ReadWrite"
+}
+
 variable "root_volume_size" {
-  description = "Size in GB of RAID array"
+  description = "Size in GB of the OS disk"
   type        = number
   default     = 30
 }
@@ -62,8 +74,19 @@ variable "additional_volumes" {
     mount_point          = string
     storage_account_type = optional(string, "Premium_LRS")
     caching              = optional(string, "ReadWrite")
+    disk_iops_read_write = optional(number)
+    disk_mbps_read_write = optional(number)
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for v in values(var.additional_volumes) :
+      contains(["PremiumV2_LRS", "UltraSSD_LRS"], v.storage_account_type) ||
+      (v.disk_iops_read_write == null && v.disk_mbps_read_write == null)
+    ])
+    error_message = "disk_iops_read_write and disk_mbps_read_write can only be set when storage_account_type is PremiumV2_LRS or UltraSSD_LRS."
+  }
 }
 
 variable "zone" {
@@ -123,4 +146,10 @@ variable "identity" {
     identity_ids = optional(list(string))
   })
   default = null
+}
+
+variable "boot_diagnostics_enabled" {
+  description = "Enable boot diagnostics with a managed storage account, which Serial Console needs"
+  type        = bool
+  default     = false
 }
